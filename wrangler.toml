@@ -1,9 +1,12 @@
 name = "instantsoundapp"
+main = ".opennext/server-functions/default/index.mjs"
 compatibility_date = "2024-01-01"
 compatibility_flags = [ "nodejs_compat" ]
-pages_build_output_dir = ".opennext"
-build_command = "npm run pages:build"
+workers_dev = true
 
 [vars]
 NEXT_PUBLIC_SUPABASE_URL = "${NEXT_PUBLIC_SUPABASE_URL}"
 NEXT_PUBLIC_SUPABASE_ANON_KEY = "${NEXT_PUBLIC_SUPABASE_ANON_KEY}"
+
+[site]
+bucket = ".opennext/static"

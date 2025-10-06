@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "next lint",
     "optimize": "node scripts/optimize-build.js",
-    "pages:build": "npx opennext build",
+    "pages:build": "npx @opennextjs/cloudflare build",
+    "worker:build": "npx @opennextjs/cloudflare build",
+    "worker:deploy": "npx wrangler deploy --config wrangler.worker.toml",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv env.d.ts"
   },
   "dependencies": {
@@ -20,11 +22,11 @@
     "react-dom": "19.1.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.9.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "opennext": "^3.0.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
