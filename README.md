@@ -20,6 +20,25 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## New Enhanced Components
+
+This project now includes enhanced sound button components with improved design:
+
+### EnhancedSoundButton
+- Modern gradient color scheme
+- Improved hover effects and animations
+- Better visual feedback
+- Enhanced shadow effects
+- Responsive design
+
+### EnhancedSoundGrid
+- Grid layout for displaying enhanced sound buttons
+- Responsive grid that adapts to different screen sizes
+
+### Demo Pages
+- `/enhanced-demo` - Showcase of enhanced sound buttons
+- `/sound-button-comparison` - Side-by-side comparison of original and enhanced buttons
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
