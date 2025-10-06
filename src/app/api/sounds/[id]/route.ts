@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '../../../../../lib/supabase'
 
+// Define the correct type for Next.js 15
+interface RouteHandlerContext {
+  params: Promise<{ id: string }>
+}
+
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  context: RouteHandlerContext
 ) {
   try {
-    const { id } = await params
+    const { params } = context;
+    const { id } = await params;
 
     // First get current play count
     const { data: currentData } = await supabase
@@ -40,10 +46,11 @@ export async function PATCH(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  context: RouteHandlerContext
 ) {
   try {
-    const { id } = await params
+    const { params } = context;
+    const { id } = await params;
 
     const { error } = await supabase
       .from('sounds')

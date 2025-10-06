@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '../../../../../lib/supabase'
 
+// Define the correct type for Next.js 15
+interface RouteHandlerContext {
+  params: Promise<{ id: string }>
+}
+
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  context: RouteHandlerContext
 ) {
   try {
-    const { id } = await params
+    const { params } = context;
+    const { id } = await params;
 
     let query = supabase
       .from('sounds')

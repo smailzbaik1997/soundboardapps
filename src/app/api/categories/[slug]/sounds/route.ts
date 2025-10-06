@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '../../../../../../lib/supabase'
 
+// Define the correct type for Next.js 15
+interface RouteHandlerContext {
+  params: Promise<{ slug: string }>
+}
+
 // Use the standard Next.js 15 API route signature
-export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+export async function GET(request: NextRequest, context: RouteHandlerContext) {
   try {
     // Await the params as required in Next.js 15
+    const { params } = context;
     const resolvedParams = await params;
     
     const { searchParams } = new URL(request.url)

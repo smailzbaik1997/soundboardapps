@@ -129,8 +129,9 @@ export async function POST(request: NextRequest) {
 }
 
 // Add PATCH method for updating play count
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function PATCH(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
+    const { params } = context;
     const { id } = await params;
     const body = await request.json()
     const { play_count } = body
