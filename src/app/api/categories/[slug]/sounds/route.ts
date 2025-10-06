@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '../../../../../../lib/supabase'
 
-export async function GET(request: NextRequest, { params }: { params: { slug: string } }) {
+// Use the standard Next.js 15 API route signature
+export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
+    // Await the params as required in Next.js 15
+    const resolvedParams = await params;
+    
     const { searchParams } = new URL(request.url)
     const search = searchParams.get('search')
     const limit = parseInt(searchParams.get('limit') || '50')
@@ -12,7 +16,7 @@ export async function GET(request: NextRequest, { params }: { params: { slug: st
     const { data: category, error: categoryError } = await supabase
       .from('categories')
       .select('id')
-      .eq('slug', params.slug)
+      .eq('slug', resolvedParams.slug)
       .single()
 
     if (categoryError || !category) {

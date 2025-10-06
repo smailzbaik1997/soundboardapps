@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "optimize": "node scripts/optimize-build.js",
-    "pages:build": "npx @cloudflare/next-on-pages"
+    "pages:build": "npx @cloudflare/next-on-pages",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv env.d.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.58.0",
