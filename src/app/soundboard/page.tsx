@@ -25,32 +25,53 @@ export default function SoundboardPage() {
   const [showFavorites, setShowFavorites] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const { getFavoriteSounds, favoriteCount } = useFavorites()
-  const { getSoundboardSounds, soundboardCount } = useSoundboard()
+  const { getSoundboardSounds, soundboardCount, soundboardSounds } = useSoundboard()
   
-  // Fetch all sounds implementation for pagination hook - properly memoized
-  const fetchAllSoundsImplementation = useCallback(async (page = 0, append = false) => {
+  // Fetch soundboard sounds implementation - fetch only sounds that are in the soundboard
+  const fetchSoundboardSoundsImplementation = useCallback(async (page = 0, append = false) => {
     try {
-      const params = new URLSearchParams()
-      params.append('limit', '50')
-      params.append('offset', (page * 50).toString())
+      // Get the sound IDs that are in the soundboard
+      const soundIds = soundboardSounds;
       
-      if (searchTerm) {
-        params.append('search', searchTerm)
+      // If no sounds in soundboard, return empty array
+      if (soundIds.length === 0) {
+        return [];
       }
       
-      const response = await fetch(`/api/sounds?${params.toString()}`)
+      // For soundboard page, we want to fetch all soundboard sounds
+      // We'll fetch them in batches to avoid overwhelming the API
+      const batchSize = 50;
+      const start = page * batchSize;
+      const end = Math.min(start + batchSize, soundIds.length);
+      const batchIds = soundIds.slice(start, end);
+      
+      // If no IDs in this batch, return empty array
+      if (batchIds.length === 0) {
+        return [];
+      }
+      
+      // Create query parameters for the sound IDs
+      const params = new URLSearchParams();
+      batchIds.forEach(id => params.append('ids', id));
+      
+      // Also add search term if present
+      if (searchTerm) {
+        params.append('search', searchTerm);
+      }
+      
+      const response = await fetch(`/api/sounds?${params.toString()}`);
       if (response.ok) {
-        const data = await response.json()
+        const data = await response.json();
         
         // Ensure we have unique sounds before updating state
         const uniqueData = deduplicateSounds(data);
         return uniqueData;
       }
     } catch (error) {
-      console.error('Failed to fetch sounds:', error)
+      console.error('Failed to fetch soundboard sounds:', error);
     }
     return [];
-  }, [searchTerm]);
+  }, [soundboardSounds, searchTerm]);
 
   // Use pagination hook with properly memoized fetch function
   const {
@@ -64,7 +85,7 @@ export default function SoundboardPage() {
     setIsLoadingMore,
     loadMoreSounds
   } = usePagination({
-    fetchSounds: fetchAllSoundsImplementation,
+    fetchSounds: fetchSoundboardSoundsImplementation,
     soundsPerPage: 50
   });
 
@@ -93,8 +114,7 @@ export default function SoundboardPage() {
   // Filter sounds for soundboard
   useEffect(() => {
     if (sounds.length > 0) {
-      // Get soundboard sounds
-      let soundboardSounds = getSoundboardSounds(sounds)
+      let soundboardSounds = [...sounds]; // Start with fetched sounds
       
       // Filter by search term
       if (searchTerm.trim() !== '') {
@@ -118,10 +138,13 @@ export default function SoundboardPage() {
       }
       
       setFilteredSounds(soundboardSounds)
+    } else if (soundboardSounds.length === 0) {
+      // If no sounds in soundboard, show empty state
+      setFilteredSounds([])
     }
-  }, [sounds, searchTerm, selectedCategory, showFavorites, getSoundboardSounds, getFavoriteSounds])
+  }, [sounds, searchTerm, selectedCategory, showFavorites, getFavoriteSounds, soundboardSounds.length])
 
-  // Reset pagination when search term changes
+  // Reset pagination when search term or soundboard changes
   useEffect(() => {
     setCurrentPage(0);
     setHasMoreSounds(true);
@@ -130,25 +153,14 @@ export default function SoundboardPage() {
     // Fetch first page
     const fetchFirstPage = async () => {
       setIsLoading(true);
-      const data = await fetchAllSoundsImplementation(0, false);
+      const data = await fetchSoundboardSoundsImplementation(0, false);
       setSounds(data);
       setHasMoreSounds(data.length === 50);
       setIsLoading(false);
-      
-      // Pre-fetch the next page
-      if (data.length === 50) {
-        // Call prefetch directly to avoid circular dependency
-        try {
-          const data = await fetchAllSoundsImplementation(1, false);
-          // We don't need to store this data, it's just for prefetching
-        } catch (error) {
-          console.error('Failed to prefetch sounds:', error);
-        }
-      }
     };
     
     fetchFirstPage();
-  }, [searchTerm, fetchAllSoundsImplementation, setCurrentPage, setHasMoreSounds, setSounds, setIsLoading]);
+  }, [searchTerm, fetchSoundboardSoundsImplementation, setCurrentPage, setHasMoreSounds, setSounds, setIsLoading, soundboardSounds.length]);
 
   // Infinite scroll effect with debouncing
   useEffect(() => {
@@ -274,19 +286,44 @@ export default function SoundboardPage() {
               </div>
             </div>
 
-            {/* Simple Grid for Soundboard Page - Responsive grid: 1 sound per row on mobile, 5 on desktop */}
-            <ClientOnly>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
-                {filteredSounds.map((sound) => (
-                  <SoundButton 
-                    key={sound.id} 
-                    sound={sound} 
-                    onPlay={handleSoundPlay}
-                    isInSoundboardView={true}
-                  />
-                ))}
+            {/* Empty State */}
+            {filteredSounds.length === 0 && !isLoading && (
+              <div className="text-center py-12">
+                <div className="mx-auto w-24 h-24 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-6">
+                  <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-medium text-gray-900 dark:text-white mb-2">Your soundboard is empty</h3>
+                <p className="text-gray-500 dark:text-gray-400 mb-6">
+                  {soundboardCount === 0 
+                    ? "Add sounds to your soundboard by clicking the + button on any sound." 
+                    : "No sounds match your current filters."}
+                </p>
+                <Link 
+                  href="/" 
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                >
+                  Browse Sounds
+                </Link>
               </div>
-            </ClientOnly>
+            )}
+
+            {/* Simple Grid for Soundboard Page - Responsive grid: 1 sound per row on mobile, 5 on desktop */}
+            {filteredSounds.length > 0 && (
+              <ClientOnly>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
+                  {filteredSounds.map((sound) => (
+                    <SoundButton 
+                      key={sound.id} 
+                      sound={sound} 
+                      onPlay={handleSoundPlay}
+                      isInSoundboardView={true}
+                    />
+                  ))}
+                </div>
+              </ClientOnly>
+            )}
             
             {/* Load More Indicator */}
             {isLoadingMore && (

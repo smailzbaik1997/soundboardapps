@@ -8,6 +8,7 @@ export async function GET(request: NextRequest) {
     const category = searchParams.get('category')
     const limit = parseInt(searchParams.get('limit') || '50')
     const offset = parseInt(searchParams.get('offset') || '0')
+    const ids = searchParams.getAll('ids') // Get all IDs if provided
 
     // Add cache control headers for better performance
     const headers = {
@@ -33,7 +34,14 @@ export async function GET(request: NextRequest) {
         )
       `)
       .order('created_at', { ascending: false })
-      .range(offset, offset + limit - 1)
+
+    // If specific IDs are requested, filter by those IDs
+    if (ids && ids.length > 0) {
+      query = query.in('id', ids)
+    } else {
+      // Apply pagination only when not filtering by specific IDs
+      query = query.range(offset, offset + limit - 1)
+    }
 
     if (search) {
       query = query.or(`name.ilike.%${search}%,description.ilike.%${search}%`)
