@@ -1,7 +1,5 @@
 'use client'
 
-export const runtime = "edge";
-
 import { generateCategoryMetadata } from './metadata'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'

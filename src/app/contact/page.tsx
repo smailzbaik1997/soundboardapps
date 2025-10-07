@@ -1,7 +1,5 @@
 'use client'
 
-export const runtime = "edge";
-
 import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Mail, MessageSquare, User, Send } from 'lucide-react'

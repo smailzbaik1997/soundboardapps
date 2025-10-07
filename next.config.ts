@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
     root: '.',
   },
   
+  // Enable standalone output for proper Next.js build
+  output: 'standalone',
+  
   // Optimize images
   images: {
     // Add your image domains here if you use external images

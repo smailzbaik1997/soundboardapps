@@ -1,7 +1,5 @@
 'use client'
 
-export const runtime = "edge";
-
 import { useState, useEffect } from 'react'
 import { ArrowLeft, Download, Share, Code } from 'lucide-react'
 import Link from 'next/link'

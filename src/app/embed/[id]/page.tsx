@@ -1,7 +1,5 @@
 'use client'
 
-export const runtime = "edge";
-
 import { useState, useEffect } from 'react'
 import { Play, Pause } from 'lucide-react'
 import { Sound } from '../../../../lib/supabase'

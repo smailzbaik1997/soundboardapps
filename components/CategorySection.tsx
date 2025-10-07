@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { Sound, Category } from '../lib/supabase'
-import UnifiedSoundGrid from './UnifiedSoundGrid'
+import SoundButton from './SoundButton'
 import ClientOnly from './ClientOnly'
 import LoadingSpinner from './LoadingSpinner'
 
@@ -99,7 +99,12 @@ export default function CategorySection({ category }: CategorySectionProps) {
             </svg>
           </Link>
         </div>
-        <UnifiedSoundGrid sounds={sounds} />
+        {/* Simple grid for category sounds - 5 sounds in a single row */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          {sounds.map((sound) => (
+            <SoundButton key={sound.id} sound={sound} />
+          ))}
+        </div>
       </div>
     </ClientOnly>
   )
