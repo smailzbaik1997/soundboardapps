@@ -6,13 +6,10 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "postbuild": "node scripts/optimize-build.js",
-    "start": "next start",
+    "start": "NODE_ENV=production node server.js",
     "lint": "next lint",
     "optimize": "node scripts/optimize-build.js",
-    "pages:build": "npx @opennextjs/cloudflare build",
-    "worker:build": "npx @opennextjs/cloudflare build",
-    "worker:deploy": "npx wrangler deploy --config wrangler.worker.toml",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv env.d.ts"
+    "serve": "node server.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.58.0",

@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     },
   },
   verification: {
-    google: 'your-google-verification-code',
+    google: process.env.GOOGLE_SITE_VERIFICATION || 'your-google-verification-code',
   },
   alternates: {
     canonical: 'https://soundboardapps.com',
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
   // Add other performance metadata
   other: {
-    "google-site-verification": "your-google-verification-code",
+    "google-site-verification": process.env.GOOGLE_SITE_VERIFICATION || "your-google-verification-code",
   }
 };
 
@@ -69,6 +69,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+        <link rel="apple-touch-icon" sizes="192x192" href="/icon-192x192.png" />
+        <link rel="apple-touch-icon" sizes="512x512" href="/icon-512x512.png" />
         <StructuredData />
         <script
           dangerouslySetInnerHTML={{

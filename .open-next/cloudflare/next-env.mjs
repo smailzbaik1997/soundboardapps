@@ -1,3 +1,0 @@
-export const production = {"NEXT_PUBLIC_SUPABASE_URL":"https://dxrnxguegelsylzvvdfv.supabase.co","NEXT_PUBLIC_SUPABASE_ANON_KEY":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4cm54Z3VlZ2Vsc3lsenZ2ZGZ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkyMTY0ODIsImV4cCI6MjA3NDc5MjQ4Mn0.ndohWbBF9CTfSprJ74kEI_CbY7UdJza_TsZWHFDUCUs"};
-export const development = {"NEXT_PUBLIC_SUPABASE_URL":"https://dxrnxguegelsylzvvdfv.supabase.co","NEXT_PUBLIC_SUPABASE_ANON_KEY":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4cm54Z3VlZ2Vsc3lsenZ2ZGZ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkyMTY0ODIsImV4cCI6MjA3NDc5MjQ4Mn0.ndohWbBF9CTfSprJ74kEI_CbY7UdJza_TsZWHFDUCUs"};
-export const test = {};

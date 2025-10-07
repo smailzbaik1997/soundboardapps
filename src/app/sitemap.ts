@@ -11,8 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/terms',
     '/privacy',
     '/contact',
-    '/soundboard',
-    '/test-supabase'
+    '/soundboard'
   ].map(page => ({
     url: `${baseUrl}${page}`,
     lastModified: new Date(),
@@ -21,32 +20,46 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   // Fetch categories
-  const { data: categories } = await supabase
-    .from('categories')
-    .select('slug, updated_at')
+  const categoryPages = []
+  try {
+    const { data: categories, error } = await supabase
+      .from('categories')
+      .select('slug, updated_at')
 
-  const categoryPages = categories?.map(category => ({
-    url: `${baseUrl}/category/${category.slug}`,
-    lastModified: category.updated_at ? new Date(category.updated_at) : new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.7
-  })) || []
+    if (!error && categories) {
+      categoryPages.push(...categories.map(category => ({
+        url: `${baseUrl}/category/${category.slug}`,
+        lastModified: category.updated_at ? new Date(category.updated_at) : new Date(),
+        changeFrequency: 'weekly' as const,
+        priority: 0.7
+      })))
+    }
+  } catch (error) {
+    console.error('Error fetching categories for sitemap:', error)
+  }
 
   // Fetch sounds
-  const { data: sounds } = await supabase
-    .from('sounds')
-    .select('id, name, updated_at')
+  const soundPages = []
+  try {
+    const { data: sounds, error } = await supabase
+      .from('sounds')
+      .select('name, updated_at')
 
-  const soundPages = sounds?.map(sound => {
-    // Use the sound name for the URL instead of ID
-    const encodedName = encodeURIComponent(sound.name);
-    return {
-      url: `${baseUrl}/sound/${encodedName}`,
-      lastModified: sound.updated_at ? new Date(sound.updated_at) : new Date(),
-      changeFrequency: 'monthly' as const,
-      priority: 0.5
+    if (!error && sounds) {
+      soundPages.push(...sounds.map(sound => {
+        // Use the sound name for the URL instead of ID
+        const encodedName = encodeURIComponent(sound.name);
+        return {
+          url: `${baseUrl}/sound/${encodedName}`,
+          lastModified: sound.updated_at ? new Date(sound.updated_at) : new Date(),
+          changeFrequency: 'monthly' as const,
+          priority: 0.5
+        }
+      }))
     }
-  }) || []
+  } catch (error) {
+    console.error('Error fetching sounds for sitemap:', error)
+  }
 
   return [
     ...staticPages,

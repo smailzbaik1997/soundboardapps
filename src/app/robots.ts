@@ -8,5 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       disallow: ['/api/', '/_next/', '/private/'],
     },
     sitemap: 'https://soundboardapps.com/sitemap.xml',
+    host: 'https://soundboardapps.com'
   }
 }

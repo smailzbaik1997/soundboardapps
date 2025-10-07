@@ -39,6 +39,10 @@ This project now includes enhanced sound button components with improved design:
 - `/enhanced-demo` - Showcase of enhanced sound buttons
 - `/sound-button-comparison` - Side-by-side comparison of original and enhanced buttons
 
+## Deploying to Namecheap
+
+This application can be deployed to Namecheap shared hosting. See [NAMECHEAP_DEPLOYMENT.md](NAMECHEAP_DEPLOYMENT.md) for detailed instructions.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
