@@ -1,0 +1,127 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { supabase } from '../../../../lib/supabase'
+
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url)
+    const search = searchParams.get('search')
+    const category = searchParams.get('category')
+    const limit = parseInt(searchParams.get('limit') || '50')
+    const offset = parseInt(searchParams.get('offset') || '0')
+    const ids = searchParams.getAll('ids') // Get all IDs if provided
+
+    // Add cache control headers for better performance
+    const headers = {
+      'Cache-Control': 'public, max-age=1800, stale-while-revalidate=3600', // Cache for 30 minutes, serve stale for 1 hour
+      'Content-Type': 'application/json',
+    }
+
+    let query = supabase
+      .from('sounds')
+      .select(`
+        id,
+        name,
+        description,
+        audio_url,
+        play_count,
+        created_at,
+        categories (
+          id,
+          name,
+          slug,
+          color,
+          icon
+        )
+      `)
+      .order('created_at', { ascending: false })
+
+    // If specific IDs are requested, filter by those IDs
+    if (ids && ids.length > 0) {
+      query = query.in('id', ids)
+    } else {
+      // Apply pagination only when not filtering by specific IDs
+      query = query.range(offset, offset + limit - 1)
+    }
+
+    if (search) {
+      query = query.or(`name.ilike.%${search}%,description.ilike.%${search}%`)
+    }
+
+    if (category && category !== 'all') {
+      // Filter using a joined categories slug in a single query for better performance
+      query = query.eq('categories.slug', category)
+    }
+
+    const { data, error } = await query
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500, headers })
+    }
+
+    return NextResponse.json(data, { headers })
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500, headers: { 'Cache-Control': 'no-cache' } }
+    )
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json()
+    const { name, description, audio_url, file_size, duration, category_id } = body
+
+    if (!name || !audio_url) {
+      return NextResponse.json(
+        { error: 'Name and audio_url are required' },
+        { status: 400 }
+      )
+    }
+
+    const { data, error } = await supabase
+      .from('sounds')
+      .insert({
+        name,
+        description,
+        audio_url,
+        file_size,
+        duration,
+        category_id,
+        play_count: 0
+      })
+      .select(`
+        id,
+        name,
+        description,
+        audio_url,
+        play_count,
+        created_at,
+        categories (
+          id,
+          name,
+          slug,
+          color,
+          icon
+        )
+      `)
+      .single()
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+
+    // Clear cache when new sound is added
+    const headers = {
+      'Cache-Control': 'no-cache',
+      'Content-Type': 'application/json',
+    }
+
+    return NextResponse.json(data, { status: 201, headers })
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    )
+  }
+}
